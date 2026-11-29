@@ -27,6 +27,12 @@ test('archive and trash icon controls remain accessible and touch-sized', () => 
   assert.ok(html.includes('min-height:48px'));
 });
 
+test('weight progress visuals use the Obsidian Gold palette', () => {
+  assert.ok(html.includes('stroke="#d5a64c"'));
+  assert.ok(html.includes('fill="#f5d58b"'));
+  assert.ok(html.includes('background:#302719'));
+});
+
 test('the existing local data key remains unchanged', () => {
   assert.ok(html.includes("const KEY='transformTrackerV1'"));
 });
