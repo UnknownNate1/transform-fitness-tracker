@@ -6,12 +6,15 @@ const html = fs.readFileSync('index.html', 'utf8');
 const expectedPages = ['home', 'workout', 'weight', 'nutrition', 'history', 'settings'];
 
 test('all six navigation controls still target existing screens', () => {
-  const nav = html.match(/<nav class="tabs"[\\s\\S]*?<\\/nav>/i)?.[0] || '';
+  const navStart = html.indexOf('<nav class="tabs"');
+  const navEnd = html.indexOf('</nav>', navStart);
+  assert.ok(navStart >= 0 && navEnd > navStart, 'Main navigation is missing');
+  const nav = html.slice(navStart, navEnd + '</nav>'.length);
   const targets = [...nav.matchAll(/data-page="([^"]+)"/g)].map((match) => match[1]);
   assert.deepEqual(targets, expectedPages);
 
   for (const id of expectedPages) {
-    assert.match(html, new RegExp('<section\\\\b[^>]*id=["\\\\']' + id + '["\\\\']'));
+    assert.ok(html.includes('<section id="' + id + '"'), 'Missing screen section: ' + id);
   }
 });
 
