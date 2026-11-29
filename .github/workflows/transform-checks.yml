@@ -75,3 +75,23 @@ jobs:
           if (missing.length) throw new Error(`Missing core screen sections: ${missing.join(', ')}`);
           console.log('All six core screen sections are present.');
           NODE
+
+      - name: Run regression tests
+        run: node --test tests/*.test.cjs
+
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/transform-playwright" playwright
+          "$RUNNER_TEMP/transform-playwright/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Run iPhone layout and history recovery smoke tests
+        run: NODE_PATH="$RUNNER_TEMP/transform-playwright/node_modules" node tests/iphone-preview-smoke.cjs
+
+      - name: Upload iPhone preview screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: transform-iphone-previews-${{ github.run_number }}
+          path: artifacts/iphone-preview/
+          if-no-files-found: ignore
+          retention-days: 7
