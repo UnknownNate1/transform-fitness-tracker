@@ -7,8 +7,8 @@ const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'artifacts', 'iphone-preview');
 const pages = ['home', 'workout', 'weight', 'nutrition', 'history', 'settings'];
-const date = '2026-11-28';
-const updatedAt = '2026-11-28T17:00:00.000Z';
+const date = new Date().toISOString().slice(0, 10);
+const updatedAt = new Date().toISOString();
 const seed = {
   weights: [{ id: 'preview-weight-1', value: 205.2, date, updatedAt }],
   workouts: [{ id: 'preview-workout-1', date, done: ['Easy walk or comfortable movement', 'Seated marching'], note: 'Preview entry', updatedAt }],
@@ -88,7 +88,7 @@ async function main() {
         scrollWidth: document.documentElement.scrollWidth,
         navHeights: [...document.querySelectorAll('.tabs button')].map((button) => button.getBoundingClientRect().height)
       }));
-      assert.ok(layout.scrollWidth <= layout.width + 1, id + ' overflows horizontally at 390px');
+      assert.ok(layout.scrollWidth <= layout.width + 1, id + ' overflows horizontally at 390px: ' + JSON.stringify(layout));
       assert.ok(Math.min(...layout.navHeights) >= 44, 'Navigation touch target is under 44px');
       await page.screenshot({ path: path.join(screenshotDir, id + '.png'), animations: 'disabled' });
     }
@@ -103,7 +103,8 @@ async function main() {
           scrollWidth: document.documentElement.scrollWidth,
           navHeights: [...document.querySelectorAll('.tabs button')].map((button) => button.getBoundingClientRect().height)
         }));
-        assert.ok(layout.scrollWidth <= layout.width + 1, id + ' overflows horizontally at ' + width + 'px');
+        assert.ok(layout.scrollWidth <= layout.width + 1, id + ' overflows horizontally at ' + width + 'px: ' + JSON.stringify(layout));
+        if (id === 'settings') await page.screenshot({ path: path.join(output, 'settings-' + width + 'px.png'), animations: 'disabled' });
         assert.ok(Math.min(...layout.navHeights) >= 44, 'Navigation touch target is under 44px at ' + width + 'px');
       }
     }
