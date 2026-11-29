@@ -122,6 +122,8 @@ async function main() {
 
     const restoredWeightRow = page.locator('#activityHistory .history').filter({ hasText: 'Weight · ' + date });
     await restoredWeightRow.getByRole('button', { name: 'Remove entry (choose Archive or Trash)' }).click();
+    const rememberBox = await page.locator('#rememberRemoval').boundingBox();
+    assert.ok(rememberBox && rememberBox.width <= 24 && rememberBox.height <= 24, 'Removal preference checkbox is oversized: ' + JSON.stringify(rememberBox));
     await page.screenshot({ path: path.join(screenshotDir, 'history-removal-choice.png'), animations: 'disabled' });
     await page.getByRole('button', { name: 'Move to Trash' }).click();
     await page.waitForFunction(() => document.querySelector('#trashHistory')?.textContent.includes('205.2'));
