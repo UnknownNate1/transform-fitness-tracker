@@ -8,9 +8,14 @@ const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'artifacts', 'iphone-preview');
 const pages = ['home', 'workout', 'weight', 'nutrition', 'history', 'settings'];
 const date = new Date().toISOString().slice(0, 10);
+const priorDate = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
 const updatedAt = new Date().toISOString();
+const priorUpdatedAt = new Date(Date.now() - 86400000).toISOString();
 const seed = {
-  weights: [{ id: 'preview-weight-1', value: 205.2, date, updatedAt }],
+  weights: [
+    { id: 'preview-weight-0', value: 207.0, date: priorDate, updatedAt: priorUpdatedAt },
+    { id: 'preview-weight-1', value: 205.2, date, updatedAt }
+  ],
   workouts: [{ id: 'preview-workout-1', date, done: ['Easy walk or comfortable movement', 'Seated marching'], note: 'Preview entry', updatedAt }],
   nutrition: [{ id: 'preview-meal-1', date, name: 'Chicken and rice bowl', portion: '1 bowl', quantity: 1, calories: 480, protein: 38, carbs: 44, fat: 16, updatedAt }],
   water: { [date]: 4 },
@@ -83,6 +88,7 @@ async function main() {
     for (const id of pages) {
       await page.locator('.tabs button[data-page="' + id + '"]').click();
       await page.waitForFunction((pageId) => document.querySelector('.page.active')?.id === pageId, id);
+      if (id === 'weight') assert.equal(await page.locator('#weightChart polyline').count(), 1, 'Gold weight trend chart did not render');
       const layout = await page.evaluate(() => ({
         width: document.documentElement.clientWidth,
         scrollWidth: document.documentElement.scrollWidth,
@@ -134,7 +140,7 @@ async function main() {
     await page.waitForFunction(() => document.querySelector('#activityHistory')?.textContent.includes('205.2 lb'));
 
     const activeCount = await page.locator('#activityHistory .history').count();
-    assert.equal(activeCount, 3, 'Archive, Trash, and Recovery restore cycle did not preserve all preview records');
+    assert.equal(activeCount, 4, 'Archive, Trash, and Recovery restore cycle did not preserve all preview records');
     assert.deepEqual(pageErrors, [], 'The app raised a browser runtime error');
     console.log('iPhone layout, six-screen navigation, and Archive/Trash/Recovery restore smoke checks passed.');
     console.log('Screenshots saved to artifacts/iphone-preview/390x844.');
