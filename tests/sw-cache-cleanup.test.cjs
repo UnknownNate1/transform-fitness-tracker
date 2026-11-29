@@ -9,6 +9,7 @@ test('service-worker activation preserves non-app caches used by offline models'
   const cacheNames = [
     'transform-static-v12',
     'transform-static-v13',
+    'transform-static-v14',
     'transformers-cache',
     'transformers-wasm-cache',
     'unrelated-feature-cache'
@@ -43,7 +44,7 @@ test('service-worker activation preserves non-app caches used by offline models'
   listeners.get('activate')({ waitUntil(promise) { activation = promise; } });
   await activation;
 
-  assert.deepEqual(deleted, ['transform-static-v12']);
+  assert.deepEqual(deleted, ['transform-static-v12', 'transform-static-v13']);
   assert.ok(!deleted.includes('transformers-cache'));
   assert.ok(!deleted.includes('transformers-wasm-cache'));
 });
