@@ -39,7 +39,7 @@ async function main() {
   fs.mkdirSync(output, { recursive: true });
   const server = http.createServer((request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
-    const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\\/+/, '');
+    const relative = pathname === '/' ? 'index.html' : pathname.split('/').filter(Boolean).join('/');
     const file = path.resolve(root, relative);
     if (!file.startsWith(root + path.sep)) {
       response.writeHead(403).end('Forbidden');
@@ -70,6 +70,8 @@ async function main() {
     }, { initialData: seed });
 
     const page = await context.newPage();
+    const pageErrors = [];
+    page.on('pageerror', (error) => pageErrors.push(error.message));
     page.on('dialog', (dialog) => dialog.accept());
     await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
     await page.locator('.tabs button[data-page="home"]').waitFor();
@@ -130,6 +132,7 @@ async function main() {
 
     const activeCount = await page.locator('#activityHistory .history').count();
     assert.equal(activeCount, 3, 'Archive, Trash, and Recovery restore cycle did not preserve all preview records');
+    assert.deepEqual(pageErrors, [], 'The app raised a browser runtime error');
     console.log('iPhone layout, six-screen navigation, and Archive/Trash/Recovery restore smoke checks passed.');
     console.log('Screenshots saved to artifacts/iphone-preview/390x844.');
     await context.close();
